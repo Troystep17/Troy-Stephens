@@ -1,0 +1,1441 @@
+<title>Sphere &amp; Pond</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --paper:#EFF2F2; --surface:#FFFFFF; --surface-2:#F7F9F8; --sunk:#E4E9E8;
+  --ink:#16211F; --ink-2:#41504D; --ink-3:#6B7A77; --line:#D5DCDA; --line-2:#E7ECEA;
+  --brass:#9A6F1E; --brass-soft:#F0E6D0; --brass-ink:#7C5915; --on-brass:#FFFFFF;
+  --hot:#B3341F; --working:#0F6FB8; --won:#1F7A3D; --cold:#7C8686;
+  --hot-bg:#FAE9E5; --working-bg:#E4EFF8; --won-bg:#E4F0E8; --cold-bg:#E9EDEC;
+  --shadow:0 1px 2px rgba(22,33,31,.06), 0 8px 24px -14px rgba(22,33,31,.22);
+  --r:5px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#101A1E; --surface:#1A262A; --surface-2:#202E33; --sunk:#141F23;
+    --ink:#E8EFED; --ink-2:#AFBFBC; --ink-3:#829491; --line:#2C3B40; --line-2:#243237;
+    --brass:#D2A94E; --brass-soft:#33291560; --brass-ink:#E3C173; --on-brass:#16211F;
+    --hot:#CC5C44; --working:#3D93CD; --won:#309B55; --cold:#8A9494;
+    --hot-bg:#2E1B18; --working-bg:#132734; --won-bg:#14291C; --cold-bg:#222E2F;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#101A1E; --surface:#1A262A; --surface-2:#202E33; --sunk:#141F23;
+  --ink:#E8EFED; --ink-2:#AFBFBC; --ink-3:#829491; --line:#2C3B40; --line-2:#243237;
+  --brass:#D2A94E; --brass-soft:#33291560; --brass-ink:#E3C173; --on-brass:#16211F;
+  --hot:#CC5C44; --working:#3D93CD; --won:#309B55; --cold:#8A9494;
+  --hot-bg:#2E1B18; --working-bg:#132734; --won-bg:#14291C; --cold-bg:#222E2F;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -16px rgba(0,0,0,.7);
+}
+
+/* ============ BASE ============ */
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:"Fraunces","Iowan Old Style",Georgia,serif; font-weight:600; margin:0; text-wrap:balance; letter-spacing:-.01em}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace; font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brass); outline-offset:2px; border-radius:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+/* ============ SHELL ============ */
+.app{display:grid; grid-template-columns:212px 1fr; min-height:100vh}
+.rail{
+  background:var(--surface); border-right:1px solid var(--line);
+  display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow:auto;
+}
+.brand{padding:20px 18px 16px; border-bottom:1px solid var(--line-2)}
+.brand .mark{font-family:"Fraunces",Georgia,serif; font-size:20px; font-weight:700; letter-spacing:-.02em; line-height:1.15}
+.brand .mark em{font-style:normal; color:var(--brass)}
+.brand .sub{font-size:10.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3); margin-top:6px; font-weight:600}
+.nav{display:flex; flex-direction:column; gap:1px; padding:12px 10px; flex:1}
+.nav button{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  background:none; border:0; padding:9px 10px; border-radius:var(--r);
+  color:var(--ink-2); font-weight:500; font-size:14.5px; transition:background .12s,color .12s;
+}
+.nav button:hover{background:var(--surface-2); color:var(--ink)}
+.nav button[aria-current="true"]{background:var(--brass-soft); color:var(--brass-ink); font-weight:600}
+.nav .ico{width:18px; height:18px; flex:none; opacity:.85}
+.nav .cnt{margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.nav .grp{font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); font-weight:700; padding:16px 10px 6px}
+.railfoot{padding:12px 14px; border-top:1px solid var(--line-2); font-size:11.5px; color:var(--ink-3)}
+.railfoot button{background:none;border:1px solid var(--line);border-radius:var(--r);padding:5px 9px;font-size:11.5px;color:var(--ink-2);width:100%}
+
+.main{min-width:0; display:flex; flex-direction:column}
+.topbar{
+  position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  padding:14px 28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.topbar h1{font-size:22px}
+.topbar .lede{font-size:13px; color:var(--ink-3); margin-top:2px}
+.spacer{flex:1}
+.search{
+  display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r); padding:7px 11px; min-width:230px;
+}
+.search input{border:0; background:none; outline:0; width:100%; font-size:14px}
+.wrap{padding:24px 28px 64px; max-width:1240px; width:100%}
+
+/* ============ PRIMITIVES ============ */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow)}
+.card-h{padding:14px 16px; border-bottom:1px solid var(--line-2); display:flex; align-items:baseline; gap:10px}
+.card-h h3{font-size:16px}
+.card-h .note{font-size:12px; color:var(--ink-3); margin-left:auto}
+.grid{display:grid; gap:16px}
+.g2{grid-template-columns:1.15fr 1fr; align-items:start}
+.g11{grid-template-columns:1fr 1fr; align-items:start}
+@media (max-width:980px){.g2,.g11{grid-template-columns:1fr}}
+.btn{
+  background:var(--brass); color:var(--on-brass); border:0; border-radius:var(--r);
+  padding:8px 14px; font-weight:600; font-size:14px;
+}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:none; color:var(--ink-2); border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--surface-2); filter:none}
+.btn.sm{padding:5px 10px; font-size:13px}
+.pill{
+  display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600;
+  padding:2.5px 8px; border-radius:100px; white-space:nowrap; letter-spacing:.01em;
+}
+.pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor; flex:none}
+.p-hot{background:var(--hot-bg); color:var(--hot)}
+.p-working{background:var(--working-bg); color:var(--working)}
+.p-won{background:var(--won-bg); color:var(--won)}
+.p-cold{background:var(--cold-bg); color:var(--cold)}
+.p-brass{background:var(--brass-soft); color:var(--brass-ink)}
+.eyebrow{font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); font-weight:700}
+.muted{color:var(--ink-3)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%; border-collapse:collapse; font-size:14px}
+th{
+  text-align:left; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--ink-3); font-weight:700; padding:10px 12px; border-bottom:1px solid var(--line);
+  white-space:nowrap; background:var(--surface-2); position:sticky; top:0;
+}
+td{padding:11px 12px; border-bottom:1px solid var(--line-2); vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:0}
+.num{text-align:right; font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums}
+.name{font-weight:600}
+.sub{font-size:12.5px; color:var(--ink-3)}
+.score{
+  display:inline-flex; align-items:center; justify-content:center; min-width:34px;
+  font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:13px;
+  padding:3px 7px; border-radius:3px; border:1px solid transparent;
+}
+.s-hi{background:var(--won-bg); color:var(--won); border-color:color-mix(in srgb,var(--won) 25%, transparent)}
+.s-mid{background:var(--brass-soft); color:var(--brass-ink)}
+.s-lo{background:var(--cold-bg); color:var(--cold)}
+.empty{padding:44px 20px; text-align:center; color:var(--ink-3); font-size:14px}
+.chipbar{display:flex; gap:7px; flex-wrap:wrap; align-items:center}
+.chip{
+  background:var(--surface); border:1px solid var(--line); border-radius:100px;
+  padding:5px 11px; font-size:13px; color:var(--ink-2); font-weight:500;
+}
+.chip[aria-pressed="true"]{background:var(--brass-soft); border-color:color-mix(in srgb,var(--brass) 40%, transparent); color:var(--brass-ink); font-weight:600}
+select.chip, input.chip{padding:5px 9px; border-radius:var(--r)}
+.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--ink-2); align-items:center}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:9px; height:9px; border-radius:50%; display:inline-block}
+
+/* ============ DASHBOARD ============ */
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(178px,1fr)); gap:14px}
+.tile{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:15px 16px; box-shadow:var(--shadow)}
+.tile .k{font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); font-weight:700}
+.tile .v{font-family:"Fraunces",Georgia,serif; font-size:32px; font-weight:600; line-height:1.1; margin-top:7px; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.tile .d{font-size:12.5px; color:var(--ink-3); margin-top:5px}
+.meter{height:9px; background:var(--sunk); border-radius:100px; overflow:hidden; margin-top:11px}
+.meter i{display:block; height:100%; background:var(--brass); border-radius:100px}
+.bars{display:flex; flex-direction:column; gap:9px; padding:16px}
+.bar{display:grid; grid-template-columns:82px 1fr 58px; align-items:center; gap:11px; font-size:13.5px}
+.bar .track{display:block; height:20px; background:var(--sunk); border-radius:3px; overflow:hidden; position:relative}
+.bar .fill{display:block; height:100%; border-radius:0 4px 4px 0; background:var(--brass); min-width:2px}
+.bar .lbl{font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--ink-2)}
+.funnel{display:flex; flex-direction:column; gap:2px; padding:16px}
+.fstep{display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; padding:8px 11px; border-radius:3px; position:relative; overflow:hidden}
+.fstep .fbg{position:absolute; inset:0; background:var(--brass); opacity:.13; border-radius:0 4px 4px 0}
+.fstep>*{position:relative}
+.fstep .fl{font-weight:500; font-size:13.5px}
+.fstep .fv{font-family:"IBM Plex Mono",monospace; font-weight:600; font-variant-numeric:tabular-nums}
+
+/* ============ TODAY ============ */
+.tasklist{display:flex; flex-direction:column}
+.task{display:grid; grid-template-columns:auto 1fr auto; gap:13px; align-items:center; padding:13px 16px; border-bottom:1px solid var(--line-2)}
+.task:last-child{border-bottom:0}
+.task .cb{width:19px; height:19px; border:1.5px solid var(--line); border-radius:4px; background:var(--surface); flex:none}
+.task .cb:hover{border-color:var(--brass)}
+.task .t{font-weight:600; font-size:14.5px}
+.task .m{font-size:12.5px; color:var(--ink-3); margin-top:2px; display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.task .act{display:flex; gap:6px}
+.overdue{color:var(--hot); font-weight:600}
+
+/* ============ MAP ============ */
+.maprow{display:grid; grid-template-columns:1fr 268px; gap:16px; align-items:start}
+@media (max-width:920px){.maprow{grid-template-columns:1fr}}
+svg.map{width:100%; height:auto; display:block; background:var(--surface-2); border-radius:var(--r)}
+.zoneLbl{font-family:"IBM Plex Mono",monospace; font-size:15px; font-weight:600; fill:var(--ink-2)}
+.zoneSub{font-family:"Public Sans",sans-serif; font-size:11px; fill:var(--ink-3)}
+.pin{cursor:pointer}
+.pin:hover circle{stroke-width:2.5}
+.ziprow{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 14px; border-bottom:1px solid var(--line-2); font-size:13.5px}
+.ziprow:last-child{border-bottom:0}
+
+/* ============ DRAWER ============ */
+.scrim{position:fixed; inset:0; background:rgba(10,18,20,.42); z-index:60; opacity:0; pointer-events:none; transition:opacity .18s}
+.scrim.on{opacity:1; pointer-events:auto}
+.drawer{
+  position:fixed; top:0; right:0; height:100vh; width:min(520px,100%); z-index:61;
+  background:var(--surface); border-left:1px solid var(--line); box-shadow:-18px 0 44px -28px rgba(0,0,0,.5);
+  transform:translateX(100%); transition:transform .22s ease; display:flex; flex-direction:column;
+}
+.drawer.on{transform:none}
+.dhead{padding:18px 20px 15px; border-bottom:1px solid var(--line-2)}
+.dbody{overflow:auto; padding:0 0 32px; flex:1}
+.dsec{padding:16px 20px; border-bottom:1px solid var(--line-2)}
+.dsec h4{font-size:13px; font-family:"Public Sans",sans-serif; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-3); margin-bottom:11px}
+.kv{display:grid; grid-template-columns:118px 1fr; gap:6px 12px; font-size:13.5px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0; font-weight:500}
+.scorelines{display:flex; flex-direction:column; gap:6px; font-size:13px}
+.scoreline{display:grid; grid-template-columns:30px 1fr; gap:10px; align-items:baseline}
+.scoreline b{font-family:"IBM Plex Mono",monospace; font-weight:600; text-align:right}
+.timeline{display:flex; flex-direction:column; gap:0}
+.tl{display:grid; grid-template-columns:16px 1fr; gap:11px; padding-bottom:15px; position:relative}
+.tl:not(:last-child):before{content:""; position:absolute; left:7px; top:16px; bottom:0; width:1.5px; background:var(--line)}
+.tl .tdot{width:15px; height:15px; border-radius:50%; border:2.5px solid var(--surface); margin-top:2px; z-index:1}
+.tl .tw{font-size:13.5px}
+.tl .tm{font-size:12px; color:var(--ink-3); margin-top:1px}
+.logbar{display:flex; gap:7px; flex-wrap:wrap}
+.warnbox{background:var(--hot-bg); border:1px solid color-mix(in srgb,var(--hot) 28%, transparent); border-radius:var(--r); padding:10px 12px; font-size:13px; color:var(--hot); display:flex; gap:9px; align-items:flex-start}
+.notebox{width:100%; border:1px solid var(--line); border-radius:var(--r); background:var(--surface-2); padding:9px 10px; font-size:13.5px; resize:vertical; min-height:62px}
+
+/* ============ DATA VIEW ============ */
+.drop{border:1.5px dashed var(--line); border-radius:var(--r); padding:26px; text-align:center; background:var(--surface-2)}
+pre.code{background:var(--sunk); border:1px solid var(--line); border-radius:var(--r); padding:12px 14px; overflow-x:auto; font-family:"IBM Plex Mono",monospace; font-size:12.5px; margin:0}
+.banner{
+  display:flex; gap:10px; align-items:center; background:var(--brass-soft);
+  border:1px solid color-mix(in srgb,var(--brass) 32%, transparent);
+  border-radius:var(--r); padding:9px 13px; font-size:13px; color:var(--brass-ink);
+}
+.toast{
+  position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(14px);
+  background:var(--ink); color:var(--paper); padding:10px 18px; border-radius:100px;
+  font-size:13.5px; font-weight:500; z-index:90; opacity:0; transition:all .2s; pointer-events:none;
+}
+.toast.on{opacity:1; transform:translateX(-50%)}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static; height:auto; flex-direction:row; align-items:center; overflow-x:auto; border-right:0; border-bottom:1px solid var(--line)}
+  .brand{border:0; padding:12px 14px; flex:none}
+  .brand .sub{display:none}
+  .nav{flex-direction:row; padding:8px; gap:4px}
+  .nav .grp,.nav .cnt{display:none}
+  .nav button{white-space:nowrap; padding:7px 10px}
+  .railfoot{display:none}
+  .wrap,.topbar{padding-left:16px; padding-right:16px}
+}
+</style>
+
+<!-- ════════ SUPABASE ════════
+     Put your two values here. Both come from your Supabase project:
+     Settings → API. The anon key is SAFE to ship in the browser —
+     row-level security is what protects the data, not key secrecy.
+     ════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL  = "https://bdzrnzqouwdoyblsdfyk.supabase.co";      // https://xxxx.supabase.co
+  const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJkenJuenFvdXdkb3libHNkZnlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MDY2NzMsImV4cCI6MjEwNzA4MjY3M30.RnZomqKUiX5M845JtWubnSuPd9FTFIQLB72pMeXVAc4";          // eyJhbGciOi...
+  const AGENT_TZ      = "America/Chicago";              // Ashton is Central
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+</script>
+
+<!-- login gate -->
+<div id="gate" style="position:fixed; inset:0; z-index:200; background:var(--paper);
+     display:flex; align-items:center; justify-content:center; padding:24px">
+  <div style="width:100%; max-width:360px">
+    <div style="font-family:Fraunces,Georgia,serif; font-size:30px; font-weight:700;
+         letter-spacing:-.02em; line-height:1.15">Sphere<br>&amp; <em style="font-style:normal;
+         color:var(--brass)">Pond</em></div>
+    <div style="font-size:11px; letter-spacing:.13em; text-transform:uppercase;
+         color:var(--ink-3); margin:8px 0 26px; font-weight:600">Sign in</div>
+    <form id="gateForm" autocomplete="on">
+      <input id="gEmail" type="email" placeholder="Email" autocomplete="username" required
+        style="width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:5px;
+        background:var(--surface); font-size:15px; margin-bottom:9px">
+      <input id="gPass" type="password" placeholder="Password" autocomplete="current-password" required
+        style="width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:5px;
+        background:var(--surface); font-size:15px; margin-bottom:14px">
+      <button class="btn" type="submit" style="width:100%; padding:11px">Sign in</button>
+    </form>
+    <button class="btn ghost sm" style="width:100%; margin-top:9px" onclick="gateReset()">
+      Email me a reset link</button>
+    <div id="gMsg" style="font-size:13px; color:var(--hot); margin-top:12px; min-height:19px"></div>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="mark">Sphere<br>&amp; <em>Pond</em></div>
+      <div class="sub">Ashton Ferrari · Houston</div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="railfoot">
+      <button onclick="toggleTheme()" id="themeBtn">Switch theme</button>
+      <button onclick="signOut()" style="margin-top:6px">Sign out</button>
+      <div id="syncNote" style="margin-top:8px">\u2014</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="vTitle">Dashboard</h1>
+        <div class="lede" id="vLede"></div>
+      </div>
+      <div class="spacer"></div>
+      <label class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Name, street, ZIP…" autocomplete="off">
+      </label>
+    </header>
+    <div class="wrap" id="view"></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-label="Lead detail"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   SPHERE & POND — prototype CRM
+   Single file. State in memory, mirrored to Supabase (Postgres).
+   ══════════════════════════════════════════════════════════════ */
+
+/* Ashton's farm. Edit this one line if he adds or drops a neighborhood;
+   every ZIP must also have an entry in ZIP_META just below. */
+const TARGET_ZIPS = ["77005","77030","77025","77008","77009"];   // 77007 Rice Military dropped Aug 31
+const ZIP_META = {
+  "77005":{name:"West University",  hoods:["West University Place","Southside Place"],       avg:1750000, lat:29.7175, lng:-95.4285, call:"6–8p", text:"12–2p"},
+  "77030":{name:"Southgate / Med Ctr",hoods:["Southgate","Old Braeswood","Medical Center"],  avg:1450000, lat:29.7005, lng:-95.3985, call:"6–8p", text:"11a–1p"},
+  "77025":{name:"Braeswood Place", hoods:["Braeswood Place","Knollwood Village","Ayrshire"], avg:1150000, lat:29.6855, lng:-95.4345, call:"5–7p", text:"12–2p", below:true},
+  "77007":{name:"Rice Military",   hoods:["Rice Military","Washington Cor.","Cottage Grove"],avg:  875000, lat:29.7625, lng:-95.4005, call:"6–8p", text:"1–3p"},
+  "77008":{name:"Houston Heights", hoods:["Houston Heights","Woodland Heights","Timbergrove"],avg:1050000,lat:29.7995, lng:-95.4150, call:"6–8p", text:"12–2p"},
+  "77009":{name:"Norhill / Northside",hoods:["Norhill","Brooke Smith","Near Northside"],     avg: 785000, lat:29.7925, lng:-95.3655, call:"5–7p", text:"1–3p"}
+};
+const STAGES = ["new","contacted","conversation","appointment","listed","closed","dead"];
+const STAGE_LABEL = {new:"New",contacted:"Contacted",conversation:"In conversation",appointment:"Appointment set",listed:"Listed",closed:"Closed",dead:"Dead"};
+/* Status colour is reserved for state, never for series identity.
+   Every status colour also ships with its word — never colour alone. */
+const STATUS_OF = s => s==="new"?"hot" : (s==="dead"?"cold" : (s==="listed"||s==="closed")?"won":"working");
+const STATUS_LABEL = {hot:"Needs first touch", working:"Working", won:"Won", cold:"Cold / dead"};
+
+const money = n => n>=1e6 ? "$"+(n/1e6).toFixed(n>=1e7?1:2)+"M" : "$"+Math.round(n/1000)+"K";
+const money0 = n => "$"+n.toLocaleString("en-US",{maximumFractionDigits:0});
+const uid = () => Math.random().toString(36).slice(2,10);
+/* Real today, in AGENT_TZ — so "due today" means HIS today, not the
+   server's and not yours. Returns midnight local-to-the-agent. */
+const today = () => {
+  const p = new Intl.DateTimeFormat("en-CA", {timeZone: AGENT_TZ,
+    year:"numeric", month:"2-digit", day:"2-digit"}).formatToParts(new Date());
+  const g = t => p.find(x => x.type === t).value;
+  return new Date(+g("year"), +g("month") - 1, +g("day"));
+};
+const daysFrom = d => Math.round((today()-new Date(d))/864e5);
+const fmtDate = d => new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const fmtShort = d => new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ── STATE ─────────────────────────────────────────────────── */
+let DB = {contacts:[], activities:[], tasks:[], buckets:[]};
+let UI = {view:"dash", q:"", zip:"all", stage:"all", band:"all", bucket:"all", open:null};
+
+const BUCKETS = [
+  {id:"b1", name:"Call today",           color:"hot"},
+  {id:"b2", name:"Texted — awaiting reply", color:"working"},
+  {id:"b3", name:"Appointment set",       color:"won"},
+  {id:"b4", name:"Nurture — 6 mo out",    color:"cold"},
+  {id:"b5", name:"Untriaged",             color:"cold"}
+];
+
+/* ── SEED DATA (fictional — for demo only) ─────────────────── */
+function seed(){
+  const P = [
+    // last, first, zip, street, value, yearsOwned, phone, email, stage, bucket, triggers, sensitivity
+    ["Halvorsen","Marta","77005","3411 Wroxton Rd",       2450000,12,1,1,"new","b5",["Owned 12 yrs"],""],
+    ["Okonkwo","Daniel","77005","2719 Albans Rd",         1890000,9, 1,1,"contacted","b2",[],""],
+    ["Brantley","Susan","77005","6104 Sewanee Ave",       3200000,18,1,0,"new","b1",["Estate transfer filed"],"Estate — spouse passed Feb 2026. Soft approach only, no cadence."],
+    ["Fairbanks","Roy","77005","2208 Tangley St",         1620000,6, 1,1,"conversation","b2",[],""],
+    ["Delacroix","Yvonne","77005","3820 Bissonnet St",    2100000,14,0,1,"new","b5",["Owned 14 yrs"],""],
+    ["Ngata","Peter","77030","1907 Wordsworth St",        1380000,11,1,1,"appointment","b3",["Relocation — employer transfer"],""],
+    ["Sandoval","Clara","77030","2415 Underwood St",      1720000,15,1,1,"new","b1",["Expired listing 2025"],""],
+    ["Whitfield","Gordon","77030","3106 Dorrington St",   1240000,8, 1,0,"contacted","b2",[],""],
+    ["Amari","Leila","77030","2033 Cambridge Oaks",       1950000,13,1,1,"new","b1",["Owned 13 yrs","Vacant per USPS"],""],
+    ["Ruiz-Meyer","Tomas","77030","1614 Southgate Blvd",  1490000,4, 1,1,"dead","b5",[],""],
+    ["Kavanagh","Eileen","77025","3722 Braes Blvd",       1310000,16,1,1,"new","b1",["Owned 16 yrs"],""],
+    ["Pham","Anh",       "77025","2109 Bellefontaine St", 1080000,10,1,1,"conversation","b2",[],""],
+    ["Osei","Marcus",    "77025","4418 Nottingham Way",    965000,7, 1,0,"new","b5",[],""],
+    ["Lindqvist","Berit","77025","3015 Glenmont Dr",      1440000,21,0,1,"new","b5",["Owned 21 yrs"],""],
+    ["Castellanos","Ruth","77025","2806 Ayrshire Dr",     1195000,9, 1,1,"contacted","b2",["Permit pulled — major reno"],""],
+    ["Bowen","Trevor",   "77008","1122 Cortlandt St",        820000,5, 1,1,"new","b5",[],""],
+    ["Iqbal","Nadia",    "77008","5309 Arlington St",         940000,9, 1,1,"conversation","b2",[],""],
+    ["Marchetti","Gio",  "77009","2717 Norhill Blvd",           760000,3, 1,0,"dead","b5",[],""],
+    ["Achebe","Ngozi",   "77008","1804 Harvard St",      1120000,12,1,1,"new","b1",["Owned 12 yrs"],""],
+    ["Stroud","Wallace", "77008","1043 Harvard St",       1080000,19,1,1,"new","b1",["Owned 19 yrs","Estate — probate open"],"Probate. Adult children are decision-makers. Handle gently."],
+    ["Kalinowski","Dana","77008","727 Rutland St",         890000,8, 1,1,"contacted","b2",[],""],
+    ["Sorensen","Britt", "77008","1516 Arlington St",      975000,11,1,1,"appointment","b3",["Downsizing"],""],
+    ["Vasquez","Elena",  "77008","2231 Nicholson St",      840000,6, 0,1,"new","b5",[],""],
+    ["Redfern","Hugh",   "77008","1338 Yale St",          1265000,14,1,1,"listed","b3",[],""],
+    ["Baptiste","Cyril", "77009","908 Norhill Blvd",       735000,10,1,1,"new","b5",[],""],
+    ["Guo","Wei",        "77009","1211 Watson St",         690000,4, 1,0,"new","b5",[],""],
+    ["Ferraro","Lucia",  "77009","624 Beauchamp St",       880000,17,1,1,"contacted","b2",["Owned 17 yrs"],""],
+    ["Truong","Minh",    "77009","1405 Usener St",         615000,7, 1,1,"dead","b5",[],""],
+    ["Winthrop","Adele", "77019","3021 Inwood Dr",        5100000,22,1,1,"new","b1",["Owned 22 yrs","River Oaks — off-target ZIP"],""]
+  ];
+  const S = [
+    // last, first, zip, street, closedPrice, closedDate, commission, birthday, spouse, kids, anniv, referrals, rel
+    ["Cordero","Michelle","77005","2914 Amherst St",1850000,"2023-04-18",41250,"1978-06-09","Andre",[["Sofia","2014-03-22"],["Luca","2017-09-05"]],"2023-04-18",3,"past seller"],
+    ["Whitaker","James","77030","2210 Bellaire Blvd",1320000,"2024-02-09",29700,"1969-11-30","Dee",[["Grant","2009-01-14"]],"2024-02-09",1,"past buyer"],
+    ["Ibarra","Renata","77008","1119 Ashland St",985000,"2022-08-30",22163,"1985-08-31","",[["Mateo","2019-12-02"]],"2022-08-30",2,"past buyer"],
+    ["Delgado","Hector","77025","3411 Underwood St",1160000,"2025-01-24",26100,"1972-02-17","Paula",[],"2025-01-24",0,"past seller"],
+    ["Novak","Priya","77005","3607 Rice Blvd",2400000,"2021-06-11",54000,"1981-09-03","Sam",[["Ela","2013-05-19"],["Kiran","2016-08-28"]],"2021-06-11",4,"past seller"],
+    ["Brennan","Colin","77008","912 Yale St",790000,"2024-09-06",17775,"1990-04-25","",[],"2024-09-06",1,"past buyer"],
+    ["Sato","Keiko","77030","1802 Dryden Rd",1580000,"2023-11-15",35550,"1975-12-19","Ren",[["Nao","2011-07-07"]],"2023-11-15",2,"past buyer"],
+    ["Marquez","Alonso","77009","715 Norhill Blvd",705000,"2025-05-30",15863,"1988-03-12","",[],"2025-05-30",0,"past buyer"],
+    ["Feldman","Rachel","77008","1420 Heights Blvd",1495000,"2022-03-04",33638,"1980-10-08","Josh",[["Ari","2015-11-21"],["Noa","2018-06-14"]],"2022-03-04",5,"past seller"],
+    ["Osborne","Wendy","77025","4110 Braes Blvd",1075000,"2024-06-21",24188,"1966-05-27","Phil",[],"2024-06-21",1,"referral source"],
+    ["Aguirre","Sergio","77005","2530 Werlein Ave",2150000,"2020-09-18",48375,"1974-01-16","Nina",[["Diego","2010-02-09"]],"2020-09-18",6,"past seller"],
+    ["Lang","Tabitha","77009","1615 Studewood St",860000,"2025-03-07",19350,"1992-07-02","",[],"2025-03-07",0,"past buyer"]
+  ];
+
+  const contacts=[], acts=[], tasks=[];
+  P.forEach((r,i)=>{
+    const [ln,fn,zip,street,val,yrs,ph,em,stage,bucket,trig,sens]=r;
+    const m = ZIP_META[zip] || {lat:29.7520,lng:-95.4150};
+    contacts.push({
+      id:"p"+i, type:"pond", first:fn, last:ln, zip, street,
+      neighborhood:(ZIP_META[zip]?ZIP_META[zip].hoods[i%ZIP_META[zip].hoods.length]:"River Oaks"),
+      est_value:val, years_owned:yrs,
+      phone: ph?"(713) 555-"+String(1000+i*37%9000).padStart(4,"0"):"",
+      email: em?(fn+"."+ln.split("-")[0]).toLowerCase().replace(/[^a-z.]/g,"")+"@example.com":"",
+      stage, bucket_id:bucket, triggers:trig, sensitivity:sens, dnc:false,
+      lat:m.lat+((i*7919%100)/100-0.5)*0.020, lng:m.lng+((i*104729%100)/100-0.5)*0.024,
+      created_at:"2026-08-0"+((i%7)+1), last_contacted_at:null, source:"BatchLeads pull — Aug 2026"
+    });
+  });
+  S.forEach((r,i)=>{
+    const [ln,fn,zip,street,price,closed,comm,bday,spouse,kids,anniv,refs,rel]=r;
+    const m = ZIP_META[zip];
+    contacts.push({
+      id:"s"+i, type:"sphere", first:fn, last:ln, zip, street,
+      neighborhood:m.hoods[0], est_value:price, years_owned:1,
+      phone:"(713) 555-"+String(4100+i*53%5000).padStart(4,"0"),
+      email:(fn+"."+ln).toLowerCase()+"@example.com",
+      stage:"closed", bucket_id:null, triggers:[], sensitivity:"", dnc:false,
+      lat:m.lat+((i*3931%100)/100-0.5)*0.018, lng:m.lng+((i*7907%100)/100-0.5)*0.020,
+      closed_price:price, closed_date:closed, commission:comm, relationship:rel,
+      birthday:bday, spouse, kids:kids.map(k=>({name:k[0],birthday:k[1]})),
+      home_anniversary:anniv, referrals_sent:refs, nurture_days:120,
+      created_at:closed, last_contacted_at:null, source:"Past client"
+    });
+  });
+
+  // Activity history — enough to make timelines and "last touched" real
+  const OUT = ["no_answer","voicemail","screened","conversation","appointment_set","not_interested"];
+  contacts.forEach((c,i)=>{
+    const n = c.type==="sphere" ? 2 : (c.stage==="new"?0 : c.stage==="contacted"?2 : c.stage==="conversation"?4 : 5);
+    for(let k=0;k<n;k++){
+      const ago = (n-k)*(c.type==="sphere"?95:6) + (i%5);
+      const d = new Date(today()-ago*864e5);
+      const ch = c.type==="sphere" ? (k%2?"email":"call") : ["call","text","email","call"][k%4];
+      let out = OUT[(i+k)%OUT.length];
+      if(k===n-1){
+        if(c.stage==="appointment") out="appointment_set";
+        if(c.stage==="conversation") out="conversation";
+        if(c.stage==="dead") out="not_interested";
+      }
+      acts.push({id:uid(), contact_id:c.id, channel:ch, direction:"outbound", outcome:out,
+        occurred_at:d.toISOString().slice(0,10),
+        body: c.type==="sphere" ? "Check-in — kept the relationship warm." : "Outreach on "+c.street+"."});
+      c.last_contacted_at = d.toISOString().slice(0,10);
+    }
+  });
+
+  // Open tasks — some overdue, some due today, some ahead
+  const mk = (cid,type,title,offset,prio)=>tasks.push({
+    id:uid(), contact_id:cid, type, title,
+    due_at:new Date(today().getTime()+offset*864e5).toISOString().slice(0,10),
+    priority:prio, status:"open"
+  });
+  const pond = contacts.filter(c=>c.type==="pond");
+  mk(pond[2].id,"call","Call — estate follow-up, gentle",-2,1);
+  mk(pond[6].id,"call","Call — expired listing angle",-1,1);
+  mk(pond[8].id,"call","Call — 13 yrs owned, vacant flag",0,1);
+  mk(pond[10].id,"call","Call — 16 yrs owned",0,1);
+  mk(pond[18].id,"text","Text — intro + market note",0,2);
+  mk(pond[19].id,"call","Call — probate, speak to family",0,1);
+  mk(pond[28].id,"call","Call — River Oaks $5.1M",0,1);
+  mk(pond[1].id,"text","Text — 2nd touch, no reply yet",1,2);
+  mk(pond[7].id,"email","Email — send West U comps",1,3);
+  mk(pond[14].id,"call","Call — reno permit follow-up",2,2);
+  mk(pond[5].id,"call","Confirm listing appointment",2,1);
+  mk(pond[21].id,"call","Confirm listing appointment",3,1);
+  const sph = contacts.filter(c=>c.type==="sphere");
+  mk(sph[2].id,"card","Send card — Mateo's birthday",0,2);
+  mk(sph[0].id,"card","Send card — Sofia's birthday",4,2);
+  mk(sph[8].id,"followup","Nurture check-in — 5 referrals sent",1,2);
+  mk(sph[4].id,"followup","Nurture check-in — 4 referrals sent",-4,2);
+  mk(sph[10].id,"card","6-yr home anniversary card",-1,2);
+
+  return {contacts, activities:acts, tasks, buckets:BUCKETS};
+}
+
+/* ── PERSISTENCE — Supabase ────────────────────────────────────
+   DB stays an in-memory cache, so every render/filter/score function
+   below is UNCHANGED. Only load and save talk to the network.
+   Saves are debounced and upsert the whole working set — fine at one
+   agent's volume. When you have ~10 customers, switch to per-record
+   writes by passing a table name to save().
+   ───────────────────────────────────────────────────────────── */
+const TABLES = ["contacts","activities","tasks","buckets"];
+let ME = null;                 // auth user id
+let saveTimer = null, saving = false, dirtyAgain = false;
+
+function setSyncNote(txt, bad){
+  const el = document.getElementById("syncNote");
+  if(el){ el.textContent = txt; el.style.color = bad ? "var(--hot)" : "var(--ink-3)"; }
+}
+
+async function cloudLoad(){
+  const out = {contacts:[], activities:[], tasks:[], buckets:[]};
+  for(const t of TABLES){
+    const {data, error} = await sb.from(t).select("id,data");
+    if(error) throw error;
+    out[t] = (data || []).map(r => Object.assign({}, r.data, {id: r.id}));
+  }
+  return out;
+}
+
+/* Write the cache back. Call it exactly where the prototype called it. */
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 700);
+  setSyncNote("Saving\u2026");
+}
+
+async function flush(){
+  if(saving){ dirtyAgain = true; return; }
+  saving = true;
+  try{
+    for(const t of TABLES){
+      const rows = (DB[t] || []).map(o => {
+        const {id, ...rest} = o;
+        return {id: String(id), owner_id: ME, data: rest};
+      });
+      if(!rows.length) continue;
+      const {error} = await sb.from(t).upsert(rows, {onConflict: "id"});
+      if(error) throw error;
+    }
+    setSyncNote("All changes saved");
+  }catch(e){
+    console.error("save failed", e);
+    setSyncNote("Couldn't save \u2014 check your connection", true);
+  }finally{
+    saving = false;
+    if(dirtyAgain){ dirtyAgain = false; save(); }
+  }
+}
+
+
+async function resetData(){
+  if(!confirm("Replace everything with the sample data? This deletes the real records.")) return;
+  for(const t of TABLES) await sb.from(t).delete().eq("owner_id", ME);
+  DB = seed(); await flush(); render(); toast("Sample data restored");
+}
+
+/* ── SCORING (transparent — every point has a reason) ──────── */
+function scoreOf(c){
+  const parts=[];
+  const v=c.est_value||0;
+  if(v>=2000000) parts.push([30, money(v)+" — top of the band"]);
+  else if(v>=1000000) parts.push([26, money(v)+" — in the $1M+ target band"]);
+  else if(v>=700000) parts.push([12, money(v)+" — below target band"]);
+  else parts.push([2, money(v)+" — well below target band"]);
+
+  if(TARGET_ZIPS.includes(c.zip)) parts.push([20, c.zip+" · "+ZIP_META[c.zip].name]);
+  else parts.push([6, c.zip+" — outside the six target ZIPs"]);
+
+  const y=c.years_owned||0;
+  if(y>=7&&y<=15) parts.push([15, y+" yrs owned — peak move window"]);
+  else if(y>15) parts.push([10, y+" yrs owned — long tenure"]);
+  else parts.push([3, y+" yrs owned — bought recently"]);
+
+  let cc=0, cl=[];
+  if(c.dnc){ parts.push([0,"Do-not-contact — do not work this lead"]); }
+  else{
+    if(c.phone){cc+=8; cl.push("phone");}
+    if(c.email){cc+=7; cl.push("email");}
+    parts.push([cc, cl.length? cl.join(" + ")+" on file" : "no contact method on file"]);
+  }
+
+  const t=(c.triggers||[]).length;
+  parts.push([Math.min(10,t*6), t? c.triggers.join(" · ") : "no trigger events"]);
+
+  const eng = DB.activities.filter(a=>a.contact_id===c.id);
+  const good = eng.filter(a=>["conversation","appointment_set"].includes(a.outcome)).length;
+  parts.push([Math.min(10, good*6 + (eng.length?2:0)), good? good+" real conversation"+(good>1?"s":"") : (eng.length? eng.length+" touch"+(eng.length>1?"es":"")+", no answer yet" : "never contacted")]);
+
+  const total = Math.max(0, Math.min(100, parts.reduce((s,p)=>s+p[0],0)));
+  return {total, parts};
+}
+const scoreClass = n => n>=70?"s-hi" : n>=45?"s-mid" : "s-lo";
+
+/* ── HELPERS ───────────────────────────────────────────────── */
+const byId = id => DB.contacts.find(c=>c.id===id);
+const fullName = c => c.first+" "+c.last;
+function actsOf(id){ return DB.activities.filter(a=>a.contact_id===id).sort((a,b)=>b.occurred_at.localeCompare(a.occurred_at)); }
+function openTasks(){ return DB.tasks.filter(t=>t.status==="open"); }
+function pipelineValue(){
+  return DB.contacts.filter(c=>c.type==="pond" && ["conversation","appointment","listed"].includes(c.stage))
+    .reduce((s,c)=>s+c.est_value,0);
+}
+function projectedCommission(){
+  // 3% gross, 70% agent split, weighted by stage probability
+  const P={conversation:.12, appointment:.30, listed:.65};
+  return DB.contacts.filter(c=>c.type==="pond" && P[c.stage])
+    .reduce((s,c)=>s + c.est_value*0.03*0.70*P[c.stage], 0);
+}
+function nextDateFor(mmdd){
+  const t=today(), [_,m,d]=mmdd.match(/(\d{2})-(\d{2})$/)||[];
+  if(!m) return null;
+  let y=t.getFullYear(); let dt=new Date(y,+m-1,+d);
+  if(dt<t) dt=new Date(y+1,+m-1,+d);
+  return dt;
+}
+function upcomingReminders(days=45){
+  const out=[];
+  DB.contacts.filter(c=>c.type==="sphere").forEach(c=>{
+    const add=(label,date,kind)=>{
+      const dt=nextDateFor(date); if(!dt) return;
+      const inDays=Math.round((dt-today())/864e5);
+      if(inDays<=days) out.push({c,label,date:dt,inDays,kind});
+    };
+    if(c.birthday) add(c.first+"'s birthday", c.birthday, "birthday");
+    (c.kids||[]).forEach(k=> add(k.name+"'s birthday ("+c.first+"'s child)", k.birthday, "kid"));
+    if(c.home_anniversary) add("Home anniversary — "+c.street, c.home_anniversary, "anniv");
+  });
+  return out.sort((a,b)=>a.inDays-b.inDays);
+}
+function toast(msg){
+  const el=document.getElementById("toast"); el.textContent=msg; el.classList.add("on");
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),1900);
+}
+
+/* ── FILTERING ─────────────────────────────────────────────── */
+function filtered(type){
+  const q=UI.q.trim().toLowerCase();
+  return DB.contacts.filter(c=>{
+    if(c.type!==type) return false;
+    if(UI.zip!=="all" && c.zip!==UI.zip) return false;
+    if(UI.stage!=="all" && c.stage!==UI.stage) return false;
+    if(UI.bucket!=="all" && c.bucket_id!==UI.bucket) return false;
+    if(UI.band==="1m" && c.est_value<1000000) return false;
+    if(UI.band==="2m" && c.est_value<2000000) return false;
+    if(UI.band==="under" && c.est_value>=1000000) return false;
+    if(q && !(fullName(c)+" "+c.street+" "+c.zip+" "+c.neighborhood).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+/* ══════════════ VIEWS ══════════════ */
+const VIEWS = [
+  {id:"dash",  label:"Dashboard", title:"Dashboard",  lede:"Where the business stands right now.", ico:'<path d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zM13 9h8V3h-8v6z"/>'},
+  {id:"today", label:"Today",     title:"Today",      lede:"Everyone you owe a call, text, or card.", ico:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>'},
+  {id:"pond",  label:"Pond",      title:"The Pond",   lede:"Cold prospects. Keep the serious ones, throw the rest back.", ico:'<path d="M3 12c3-4 6-4 9 0s6 4 9 0"/><path d="M3 18c3-4 6-4 9 0s6 4 9 0"/><path d="M3 6c3-4 6-4 9 0s6 4 9 0"/>'},
+  {id:"sphere",label:"Sphere",    title:"The Sphere", lede:"Past clients and referral sources. Nobody falls through.", ico:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>'},
+  {id:"map",   label:"Map",       title:"Target Map", lede:"Every lead, where it sits.", ico:'<path d="M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z"/><path d="M9 4v13M15 7v13"/>'},
+  {id:"data",  label:"Import / Export", title:"Import &amp; Export", lede:"Bring leads in. Take your data out, any time.", ico:'<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 21h16"/>'}
+];
+
+function renderNav(){
+  const counts={pond:DB.contacts.filter(c=>c.type==="pond"&&c.stage!=="dead").length,
+                sphere:DB.contacts.filter(c=>c.type==="sphere").length,
+                today:openTasks().filter(t=>daysFrom(t.due_at)>=0).length};
+  document.getElementById("nav").innerHTML =
+    '<div class="grp">Work</div>'+
+    VIEWS.slice(0,2).map(v=>navBtn(v,counts)).join("")+
+    '<div class="grp">Umbrellas</div>'+
+    VIEWS.slice(2,4).map(v=>navBtn(v,counts)).join("")+
+    '<div class="grp">Tools</div>'+
+    VIEWS.slice(4).map(v=>navBtn(v,counts)).join("");
+}
+function navBtn(v,counts){
+  return `<button onclick="go('${v.id}')" aria-current="${UI.view===v.id}">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${v.ico}</svg>
+    <span>${v.label}</span>${counts[v.id]!=null?`<span class="cnt">${counts[v.id]}</span>`:""}</button>`;
+}
+function go(v){ UI.view=v; UI.q=""; document.getElementById("q").value=""; render(); window.scrollTo(0,0); }
+
+function render(){
+  const v = VIEWS.find(x=>x.id===UI.view);
+  document.getElementById("vTitle").innerHTML=v.title;
+  document.getElementById("vLede").textContent=v.lede;
+  renderNav();
+  document.getElementById("view").innerHTML = ({dash:vDash, today:vToday, pond:vPond, sphere:vSphere, map:vMap, data:vData})[UI.view]();
+  if(UI.view==="dash") drawFunnel();
+}
+
+/* ── DASHBOARD ─────────────────────────────────────────────── */
+function vDash(){
+  const pond=DB.contacts.filter(c=>c.type==="pond");
+  const live=pond.filter(c=>c.stage!=="dead");
+  const hi=live.filter(c=>scoreOf(c).total>=70).length;
+  const due=openTasks().filter(t=>daysFrom(t.due_at)>=0).length;
+  const appts=DB.contacts.filter(c=>c.stage==="appointment").length;
+  const proj=projectedCommission();
+  const TARGET=42000;
+  const pct=Math.min(100, proj/TARGET*100);
+
+  const byZip = TARGET_ZIPS.map(z=>({
+    z, n:live.filter(c=>c.zip===z).length,
+    val:live.filter(c=>c.zip===z).reduce((s,c)=>s+c.est_value,0)
+  }));
+  const maxV=Math.max(...byZip.map(b=>b.val),1);
+
+  const rem=upcomingReminders(30).slice(0,5);
+
+  return `
+  
+
+  <div class="tiles" style="margin-bottom:18px">
+    <div class="tile"><div class="k">Live in the pond</div><div class="v">${live.length}</div>
+      <div class="d">${hi} scoring 70+ · ${pond.length-live.length} thrown back</div></div>
+    <div class="tile"><div class="k">Owed today</div><div class="v">${due}</div>
+      <div class="d">${openTasks().filter(t=>daysFrom(t.due_at)>0).length} of them overdue</div></div>
+    <div class="tile"><div class="k">Appointments set</div><div class="v">${appts}</div>
+      <div class="d">${DB.contacts.filter(c=>c.stage==="listed").length} listing live</div></div>
+    <div class="tile"><div class="k">Weighted pipeline</div><div class="v">${money(pipelineValue())}</div>
+      <div class="d">${live.filter(c=>["conversation","appointment","listed"].includes(c.stage)).length} deals in motion</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-h"><h3>Commission pace</h3><span class="note">Target $42,000 / month</span></div>
+      <div style="padding:16px">
+        <div style="display:flex; align-items:baseline; gap:10px">
+          <div class="mono" style="font-family:Fraunces,Georgia,serif; font-size:38px; font-weight:600; letter-spacing:-.02em">${money0(Math.round(proj))}</div>
+          <div class="sub">projected this cycle</div>
+        </div>
+        <div class="meter"><i style="width:${pct}%"></i></div>
+        <div class="sub" style="margin-top:8px; display:flex; justify-content:space-between">
+          <span>${pct.toFixed(0)}% of target</span><span>${money0(Math.max(0,Math.round(TARGET-proj)))} to go</span>
+        </div>
+        <div class="sub" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line-2)">
+          Pipeline weighted by stage — 12% in conversation, 30% appointment set, 65% listed — at 3% gross and a 70% split.
+          Hitting $42K needs roughly <b>$2M closed volume a month</b>.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Pipeline by stage</h3><span class="note">live leads</span></div>
+      <div class="funnel" id="funnel"></div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-h"><h3>Lead value by ZIP</h3><span class="note">total estimated value of live leads</span></div>
+      <div class="bars">
+        ${byZip.map(b=>`<div class="bar">
+          <span class="lbl">${b.z}</span>
+          <span class="track"><span class="fill" style="width:${Math.max(2,b.val/maxV*100)}%"></span></span>
+          <span class="num">${b.val?money(b.val):"—"}</span>
+        </div>`).join("")}
+      </div>
+      <div style="padding:0 16px 14px" class="sub">${byZip.map(b=>b.z+": "+b.n).join(" · ")} leads</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Sphere reminders</h3><span class="note">next 30 days</span></div>
+      ${rem.length? `<div class="tasklist">${rem.map(r=>`
+        <div class="task" onclick="openLead('${r.c.id}')">
+          <span class="pill ${r.inDays<=2?"p-hot":"p-brass"}" style="min-width:52px; justify-content:center">${r.inDays===0?"Today":r.inDays+"d"}</span>
+          <div><div class="t">${esc(r.label)}</div><div class="m">${esc(fullName(r.c))} · ${fmtShort(r.date)}</div></div>
+          <div class="act"><span class="sub">${r.kind==="anniv"?"Anniversary":"Card"}</span></div>
+        </div>`).join("")}</div>`
+      : `<div class="empty">Nothing coming up in 30 days.</div>`}
+    </div>
+  </div>`;
+}
+
+function drawFunnel(){
+  const live=DB.contacts.filter(c=>c.type==="pond" && c.stage!=="dead");
+  const order=["new","contacted","conversation","appointment","listed"];
+  const counts=order.map(s=>({s, n:live.filter(c=>c.stage===s).length}));
+  const max=Math.max(...counts.map(c=>c.n),1);
+  const el=document.getElementById("funnel"); if(!el) return;
+  el.innerHTML=counts.map(c=>`
+    <div class="fstep" onclick="UI.stage='${c.s}'; go('pond')" style="cursor:pointer">
+      <span class="fbg" style="width:${Math.max(4,c.n/max*100)}%"></span>
+      <span class="fl">${STAGE_LABEL[c.s]}</span>
+      <span class="fv">${c.n}</span>
+    </div>`).join("")+
+    `<div class="sub" style="padding:10px 11px 0; border-top:1px solid var(--line-2); margin-top:8px">
+      ${live.filter(c=>c.stage==="new").length} leads have never been touched. Start there.
+    </div>`;
+}
+
+/* ── TODAY ─────────────────────────────────────────────────── */
+function vToday(){
+  const t=openTasks().filter(x=>daysFrom(x.due_at)>=0)
+    .sort((a,b)=> daysFrom(b.due_at)-daysFrom(a.due_at) || a.priority-b.priority);
+  const ahead=openTasks().filter(x=>daysFrom(x.due_at)<0)
+    .sort((a,b)=> a.due_at.localeCompare(b.due_at));
+  const win = z => ZIP_META[z] ? ZIP_META[z] : {call:"6–8p", text:"12–2p"};
+
+  const row = x => {
+    const c=byId(x.contact_id); if(!c) return "";
+    const od=daysFrom(x.due_at);
+    const w=win(c.zip);
+    const hint = x.type==="call" ? "best call window "+w.call : x.type==="text" ? "best text window "+w.text : "";
+    return `<div class="task">
+      <button class="cb" onclick="event.stopPropagation(); doneTask('${x.id}')" aria-label="Mark done"></button>
+      <div onclick="openLead('${c.id}')" style="cursor:pointer">
+        <div class="t">${esc(x.title)}</div>
+        <div class="m">
+          <span>${esc(fullName(c))}</span><span>·</span>
+          <span class="mono">${c.zip}</span><span>·</span>
+          <span>${esc(c.street)}</span>
+          ${c.est_value?`<span>·</span><span class="mono">${money(c.est_value)}</span>`:""}
+          ${od>0?`<span class="overdue">· ${od} day${od>1?"s":""} late</span>`:od===0?`<span>· due today</span>`:`<span>· ${fmtShort(x.due_at)}</span>`}
+          ${hint?`<span>·</span><span>${hint}</span>`:""}
+          ${c.sensitivity?`<span class="pill p-hot"><span class="dot"></span>Sensitive</span>`:""}
+        </div>
+      </div>
+      <div class="act">${
+        x.type==="card"
+          ? `<button class="btn ghost sm" onclick="event.stopPropagation(); doneTask('${x.id}')">Mark sent</button>`
+          : x.type==="email"
+          ? `<button class="btn ghost sm" onclick="event.stopPropagation(); logQuick('${c.id}','email')">Log email</button>`
+          : `<button class="btn ghost sm" onclick="event.stopPropagation(); logQuick('${c.id}','call')">Log call</button>
+             <button class="btn ghost sm" onclick="event.stopPropagation(); logQuick('${c.id}','text')">Text</button>`
+      }</div>
+    </div>`;
+  };
+
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h3>Do these now</h3><span class="note">${t.length} open · sorted by how late they are</span></div>
+    ${t.length? `<div class="tasklist">${t.map(row).join("")}</div>` : `<div class="empty">Clear. Go work the Pond.</div>`}
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>Coming up</h3><span class="note">next few days</span></div>
+    ${ahead.length? `<div class="tasklist">${ahead.map(row).join("")}</div>` : `<div class="empty">Nothing scheduled ahead.</div>`}
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-h"><h3>When to reach out</h3><span class="note">by ZIP</span></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>ZIP</th><th>Area</th><th>Best call window</th><th>Best text / email</th><th class="num">Avg value</th></tr></thead>
+      <tbody>${TARGET_ZIPS.map(z=>{const m=ZIP_META[z];return `<tr onclick="UI.zip='${z}'; go('pond')">
+        <td class="mono">${z}</td><td>${m.name}</td><td>${m.call}</td><td>${m.text}</td><td class="num">${money(m.avg)}</td></tr>`}).join("")}</tbody>
+    </table></div>
+    <div style="padding:12px 16px" class="sub">Most owners in these ZIPs are at work midday — that's when a text lands and a call doesn't. Calls go in the evening.</div>
+  </div>`;
+}
+function doneTask(id){
+  const t=DB.tasks.find(x=>x.id===id); if(!t) return;
+  t.status="done"; t.completed_at=today().toISOString().slice(0,10);
+  save(); render(); toast("Done — "+t.title);
+}
+
+/* ── POND ──────────────────────────────────────────────────── */
+function vPond(){
+  const rows = filtered("pond").map(c=>({c, s:scoreOf(c)}))
+    .sort((a,b)=> b.s.total-a.s.total);
+  const bucketCounts = DB.buckets.map(b=>({...b, n:DB.contacts.filter(c=>c.type==="pond"&&c.bucket_id===b.id&&c.stage!=="dead").length}));
+
+  return `
+  ${filterBar(true)}
+  <div class="chipbar" style="margin:14px 0 16px">
+    <span class="eyebrow" style="margin-right:4px">Buckets</span>
+    <button class="chip" aria-pressed="${UI.bucket==="all"}" onclick="UI.bucket='all'; render()">All ${DB.contacts.filter(c=>c.type==="pond").length}</button>
+    ${bucketCounts.map(b=>`<button class="chip" aria-pressed="${UI.bucket===b.id}" onclick="UI.bucket='${b.id}'; render()">${b.name} ${b.n}</button>`).join("")}
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>${rows.length} lead${rows.length===1?"":"s"}</h3>
+      <span class="note">highest score first · click a row to open</span></div>
+    ${rows.length? `<div class="tbl-wrap"><table>
+      <thead><tr>
+        <th style="width:44px">Score</th><th>Owner</th><th>Property</th>
+        <th class="num">Est. value</th><th class="num">Owned</th><th>Stage</th><th>Last touch</th><th style="width:96px"></th>
+      </tr></thead>
+      <tbody>${rows.map(({c,s})=>`
+        <tr onclick="openLead('${c.id}')">
+          <td><span class="score ${scoreClass(s.total)}">${s.total}</span></td>
+          <td>
+            <div class="name">${esc(fullName(c))}${c.dnc?' <span class="pill p-hot"><span class="dot"></span>DNC</span>':""}</div>
+            <div class="sub">${c.phone?esc(c.phone):'<span style="opacity:.6">no phone</span>'}${c.email?" · email":""}</div>
+          </td>
+          <td>
+            <div>${esc(c.street)}</div>
+            <div class="sub"><span class="mono">${c.zip}</span> · ${esc(c.neighborhood)}</div>
+          </td>
+          <td class="num">${money(c.est_value)}</td>
+          <td class="num">${c.years_owned}y</td>
+          <td><span class="pill p-${STATUS_OF(c.stage)}"><span class="dot"></span>${STAGE_LABEL[c.stage]}</span></td>
+          <td class="sub">${c.last_contacted_at? daysFrom(c.last_contacted_at)+"d ago" : "never"}</td>
+          <td>
+            <button class="btn ghost sm" onclick="event.stopPropagation(); throwBack('${c.id}')" title="Throw this one back">Throw back</button>
+          </td>
+        </tr>`).join("")}</tbody>
+    </table></div>` : `<div class="empty">No leads match those filters. <button class="btn ghost sm" onclick="clearFilters()">Clear filters</button></div>`}
+  </div>`;
+}
+function throwBack(id){
+  const c=byId(id); if(!c) return;
+  const prev={stage:c.stage,bucket:c.bucket_id};
+  c.stage="dead"; c.bucket_id="b5"; save(); render();
+  const el=document.getElementById("toast");
+  el.innerHTML=`Thrown back — ${esc(fullName(c))} <button class="btn ghost sm" style="margin-left:10px" onclick="undoThrow('${id}','${prev.stage}','${prev.bucket}')">Undo</button>`;
+  el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),5200);
+}
+function undoThrow(id,stage,bucket){
+  const c=byId(id); if(!c) return;
+  c.stage=stage; c.bucket_id=bucket==="null"?null:bucket; save(); render(); toast("Back in the pond");
+}
+function clearFilters(){ UI.zip="all"; UI.stage="all"; UI.band="all"; UI.bucket="all"; UI.q=""; document.getElementById("q").value=""; render(); }
+
+function filterBar(showStage){
+  return `<div class="chipbar">
+    <span class="eyebrow" style="margin-right:4px">ZIP</span>
+    <button class="chip" aria-pressed="${UI.zip==="all"}" onclick="UI.zip='all'; render()">All</button>
+    ${TARGET_ZIPS.map(z=>`<button class="chip" aria-pressed="${UI.zip===z}" onclick="UI.zip='${z}'; render()"><span class="mono">${z}</span></button>`).join("")}
+    <span style="width:12px"></span>
+    <span class="eyebrow" style="margin-right:4px">Price</span>
+    ${[["all","Any"],["1m","$1M+"],["2m","$2M+"],["under","Under $1M"]].map(([k,l])=>
+      `<button class="chip" aria-pressed="${UI.band===k}" onclick="UI.band='${k}'; render()">${l}</button>`).join("")}
+    ${showStage?`<span style="width:12px"></span>
+    <select class="chip" onchange="UI.stage=this.value; render()">
+      <option value="all"${UI.stage==="all"?" selected":""}>Any stage</option>
+      ${STAGES.map(s=>`<option value="${s}"${UI.stage===s?" selected":""}>${STAGE_LABEL[s]}</option>`).join("")}
+    </select>`:""}
+    ${(UI.zip!=="all"||UI.band!=="all"||UI.stage!=="all"||UI.bucket!=="all")?`<button class="chip" onclick="clearFilters()">Clear</button>`:""}
+  </div>`;
+}
+
+/* ── SPHERE ────────────────────────────────────────────────── */
+function vSphere(){
+  const rows=filtered("sphere").sort((a,b)=>(b.closed_price||0)-(a.closed_price||0));
+  const totalComm=rows.reduce((s,c)=>s+(c.commission||0),0);
+  const totalRefs=rows.reduce((s,c)=>s+(c.referrals_sent||0),0);
+  const stale=rows.filter(c=>c.last_contacted_at && daysFrom(c.last_contacted_at) > (c.nurture_days||120));
+  const rem=upcomingReminders(60);
+
+  return `
+  <div class="tiles" style="margin-bottom:18px">
+    <div class="tile"><div class="k">Past clients</div><div class="v">${rows.length}</div><div class="d">${money0(rows.reduce((s,c)=>s+(c.closed_price||0),0))} closed lifetime</div></div>
+    <div class="tile"><div class="k">Commission earned</div><div class="v">${money(totalComm)}</div><div class="d">from this sphere</div></div>
+    <div class="tile"><div class="k">Referrals sent to you</div><div class="v">${totalRefs}</div><div class="d">across ${rows.filter(c=>c.referrals_sent>0).length} people</div></div>
+    <div class="tile"><div class="k">Gone cold</div><div class="v" style="color:${stale.length?"var(--hot)":"inherit"}">${stale.length}</div><div class="d">past their check-in window</div></div>
+  </div>
+
+  <div class="grid g11" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-h"><h3>Cards to send</h3><span class="note">next 60 days</span></div>
+      ${rem.length?`<div class="tasklist">${rem.slice(0,7).map(r=>`
+        <div class="task" onclick="openLead('${r.c.id}')">
+          <span class="pill ${r.inDays<=7?"p-hot":"p-brass"}" style="min-width:52px; justify-content:center">${r.inDays===0?"Today":r.inDays+"d"}</span>
+          <div><div class="t">${esc(r.label)}</div><div class="m">${fmtDate(r.date)}</div></div>
+          <div class="act"><span class="sub">${esc(fullName(r.c))}</span></div>
+        </div>`).join("")}</div>`:`<div class="empty">Nothing in the next 60 days.</div>`}
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Overdue check-ins</h3><span class="note">no contact past the cadence window</span></div>
+      ${stale.length?`<div class="tasklist">${stale.map(c=>`
+        <div class="task" onclick="openLead('${c.id}')">
+          <span class="pill p-hot" style="min-width:52px; justify-content:center">${daysFrom(c.last_contacted_at)}d</span>
+          <div><div class="t">${esc(fullName(c))}</div><div class="m">${esc(c.street)} · closed ${fmtShort(c.closed_date)} · ${c.referrals_sent} referral${c.referrals_sent===1?"":"s"} sent</div></div>
+          <div class="act"><button class="btn ghost sm" onclick="event.stopPropagation(); logQuick('${c.id}','call')">Log call</button></div>
+        </div>`).join("")}</div>`:`<div class="empty">Everyone's been touched inside their window.</div>`}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Every past client</h3><span class="note">click a row to open</span></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Client</th><th>Property sold</th><th class="num">Price</th><th class="num">Commission</th><th>Closed</th><th class="num">Refs</th><th>Last touch</th></tr></thead>
+      <tbody>${rows.map(c=>`<tr onclick="openLead('${c.id}')">
+        <td><div class="name">${esc(fullName(c))}</div><div class="sub">${esc(c.relationship)}${c.spouse?" · "+esc(c.spouse):""}${c.kids.length?" · "+c.kids.length+" kid"+(c.kids.length>1?"s":""):""}</div></td>
+        <td><div>${esc(c.street)}</div><div class="sub"><span class="mono">${c.zip}</span> · ${esc(c.neighborhood)}</div></td>
+        <td class="num">${money(c.closed_price)}</td>
+        <td class="num">${money0(c.commission)}</td>
+        <td class="sub">${fmtShort(c.closed_date)}</td>
+        <td class="num">${c.referrals_sent}</td>
+        <td class="sub">${c.last_contacted_at?daysFrom(c.last_contacted_at)+"d ago":"never"}</td>
+      </tr>`).join("")}</tbody>
+    </table></div>
+  </div>`;
+}
+
+/* ── MAP ───────────────────────────────────────────────────── */
+const MAP={w:820,h:648, lng0:-95.455, lng1:-95.330, lat0:29.830, lat1:29.648};
+const mx = lng => (lng-MAP.lng0)/(MAP.lng1-MAP.lng0)*MAP.w;
+const my = lat => (MAP.lat0-lat)/(MAP.lat0-MAP.lat1)*MAP.h;
+
+function vMap(){
+  const shown=filtered("pond").concat(filtered("sphere"));
+  const counts={};
+  ["hot","working","won","cold"].forEach(k=>counts[k]=shown.filter(c=>STATUS_OF(c.stage)===k).length);
+
+  const zones=TARGET_ZIPS.map(z=>{
+    const m=ZIP_META[z];
+    return `<g>
+      <ellipse cx="${mx(m.lng).toFixed(0)}" cy="${my(m.lat).toFixed(0)}" rx="88" ry="66"
+        fill="var(--brass)" fill-opacity="${UI.zip===z?".14":".07"}"
+        stroke="var(--brass)" stroke-opacity="${UI.zip===z?".55":".28"}" stroke-width="1.2" stroke-dasharray="3 4"/>
+      <text class="zoneLbl" x="${mx(m.lng).toFixed(0)}" y="${(my(m.lat)+(m.below?86:-70)).toFixed(0)}" text-anchor="middle">${z}</text>
+      <text class="zoneSub" x="${mx(m.lng).toFixed(0)}" y="${(my(m.lat)+(m.below?101:-56)).toFixed(0)}" text-anchor="middle">${m.name}</text>
+    </g>`;
+  }).join("");
+
+  const pins=shown.map(c=>{
+    const st=STATUS_OF(c.stage);
+    const r = c.est_value>=2000000?9 : c.est_value>=1000000?7 : 5.5;
+    return `<g class="pin" onclick="openLead('${c.id}')">
+      <title>${esc(fullName(c))} — ${esc(c.street)} — ${money(c.est_value)} — ${STAGE_LABEL[c.stage]}</title>
+      <circle cx="${mx(c.lng).toFixed(1)}" cy="${my(c.lat).toFixed(1)}" r="${r}"
+        fill="var(--${st})" fill-opacity=".85" stroke="var(--surface)" stroke-width="2"/>
+    </g>`;
+  }).join("");
+
+  return `
+  ${filterBar(true)}
+  <div class="maprow" style="margin-top:16px">
+    <div class="card">
+      <div class="card-h"><h3>${TARGET_ZIPS.length} ZIPs</h3><span class="note">${shown.length} shown · dot size = price band</span></div>
+      <div style="padding:14px">
+        <svg class="map" viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="Map of target ZIP codes with lead locations">
+          <path d="M0 ${my(29.768).toFixed(0)} C 180 ${(my(29.768)+26).toFixed(0)}, 340 ${(my(29.768)-22).toFixed(0)}, 520 ${my(29.762).toFixed(0)} S 760 ${(my(29.758)+18).toFixed(0)}, ${MAP.w} ${my(29.756).toFixed(0)}"
+                fill="none" stroke="var(--working)" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"/>
+          <text class="zoneSub" x="26" y="${(my(29.768)-13).toFixed(0)}" fill="var(--working)" opacity=".75">Buffalo Bayou</text>
+          <g>
+            <rect x="${(mx(-95.368)-30).toFixed(0)}" y="${(my(29.760)-13).toFixed(0)}" width="86" height="26" rx="4" fill="var(--sunk)"/>
+            <text class="zoneSub" x="${(mx(-95.368)+13).toFixed(0)}" y="${(my(29.760)+4).toFixed(0)}" text-anchor="middle">Downtown</text>
+          </g>
+          <g>
+            <circle cx="${mx(-95.4150).toFixed(0)}" cy="${my(29.7520).toFixed(0)}" r="34" fill="none" stroke="var(--ink-3)" stroke-opacity=".3" stroke-width="1" stroke-dasharray="2 3"/>
+            <text class="zoneSub" x="${mx(-95.4150).toFixed(0)}" y="${(my(29.7520)+48).toFixed(0)}" text-anchor="middle">River Oaks</text>
+          </g>
+          ${zones}${pins}
+        </svg>
+        <div class="legend" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line-2)">
+          ${["hot","working","won","cold"].map(k=>`<span><i style="background:var(--${k})"></i>${STATUS_LABEL[k]} <span class="mono muted">${counts[k]}</span></span>`).join("")}
+          <span style="margin-left:auto" class="muted">Larger dot = higher price band</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Target ZIPs</h3></div>
+      ${TARGET_ZIPS.map(z=>{
+        const m=ZIP_META[z], n=DB.contacts.filter(c=>c.zip===z&&c.stage!=="dead").length;
+        return `<div class="ziprow" style="cursor:pointer" onclick="UI.zip='${UI.zip===z?"all":z}'; render()">
+          <div><div class="mono" style="font-weight:600">${z}</div><div class="sub">${m.name}</div></div>
+          <div style="text-align:right"><div class="mono">${n}</div><div class="sub">${money(m.avg)} avg</div></div>
+        </div>`}).join("")}
+      <div style="padding:12px 14px; border-top:1px solid var(--line-2)" class="sub">
+        Neighborhood is stored separately from ZIP — some Heights and Braeswood streets fall outside these boundaries, so target by neighborhood when the ZIP lies.
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── IMPORT / EXPORT ───────────────────────────────────────── */
+function vData(){
+  return `
+  <div class="grid g11">
+    <div class="card">
+      <div class="card-h"><h3>Import leads</h3><span class="note">CSV</span></div>
+      <div style="padding:16px">
+        <div class="drop">
+          <input type="file" id="csvIn" accept=".csv,text/csv" onchange="importCSV(this)" style="display:none">
+          <button class="btn" onclick="document.getElementById('csvIn').click()">Choose a CSV file</button>
+          <div class="sub" style="margin-top:10px">Or paste rows below. New leads land in the <b>Untriaged</b> bucket.</div>
+        </div>
+        <textarea class="notebox" id="csvPaste" style="margin-top:12px; min-height:96px" placeholder="first,last,zip,street,est_value,years_owned,phone,email"></textarea>
+        <button class="btn ghost sm" style="margin-top:8px" onclick="importPaste()">Import pasted rows</button>
+        <h4 style="margin-top:20px; font-family:'Public Sans'; font-size:12px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-3)">Expected columns</h4>
+        <pre class="code" style="margin-top:8px">first,last,zip,street,est_value,years_owned,phone,email
+Marta,Halvorsen,77005,3411 Wroxton Rd,2450000,12,7135550101,m@example.com</pre>
+        <div class="sub" style="margin-top:8px">Extra columns are kept as-is. Missing ones are left blank — nothing is invented.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Export</h3><span class="note">your data, any time</span></div>
+      <div style="padding:16px; display:flex; flex-direction:column; gap:10px">
+        <button class="btn ghost" onclick="exportCSV('pond')">Download Pond as CSV (${DB.contacts.filter(c=>c.type==="pond").length} rows)</button>
+        <button class="btn ghost" onclick="exportCSV('sphere')">Download Sphere as CSV (${DB.contacts.filter(c=>c.type==="sphere").length} rows)</button>
+        <button class="btn ghost" onclick="exportJSON()">Download everything as JSON</button>
+        <div class="sub" style="margin-top:4px">Exports open in Excel or Google Sheets. No lock-in — the data is always yours to take.</div>
+        <hr style="border:0; border-top:1px solid var(--line-2); margin:8px 0">
+        <h4 style="font-family:'Public Sans'; font-size:12px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-3)">Prototype controls</h4>
+        <button class="btn ghost" onclick="resetData()">Restore the sample data</button>
+        <button class="btn ghost" onclick="wipeAll()">Clear everything and start empty</button>
+        <div class="sub">This prototype keeps data in this browser only. The production build puts it in a real database with a login.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-h"><h3>Where leads will come from</h3><span class="note">Phase 2 — under research</span></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Source</th><th>What it gives</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>HCAD public records</td><td>Owner name, tenure, assessed value, mailing vs. situs address for all six ZIPs</td><td><span class="pill p-won"><span class="dot"></span>Free · authoritative</span></td></tr>
+        <tr><td>BatchLeads / BatchData</td><td>Bulk lead lists + skip trace — what the old team used</td><td><span class="pill p-working"><span class="dot"></span>Pricing under review</span></td></tr>
+        <tr><td>Harris County Clerk</td><td>Probate, deeds, liens — the real timing triggers</td><td><span class="pill p-won"><span class="dot"></span>Free</span></td></tr>
+        <tr><td>MLS / IDX via brokerage</td><td>Expired and withdrawn listings</td><td><span class="pill p-working"><span class="dot"></span>Needs brokerage OK</span></td></tr>
+        <tr><td>Forewarn-style lookup</td><td>Name or phone → homestead address in seconds</td><td><span class="pill p-hot"><span class="dot"></span>Confirm the app name</span></td></tr>
+      </tbody>
+    </table></div>
+    <div style="padding:12px 16px" class="sub">Goal: source directly from public records where possible so there's no recurring per-lead bill before the first close.</div>
+  </div>`;
+}
+function csvCell(v){ const s=String(v??""); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+/* Saving a file: use the host's download capability when the page is running
+   inside claude.ai; fall back to a plain blob link when it's opened directly. */
+let DL = undefined;
+async function getDL(){
+  if(DL!==undefined) return DL;
+  try{ DL = (window.claude && claude.use) ? await claude.use("downloads") : null; }
+  catch(e){ DL = null; }
+  return DL;
+}
+function blobSave(name, text, mime){
+  const b=new Blob([text],{type:mime}); const u=URL.createObjectURL(b);
+  const a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(u); a.remove();},400);
+}
+async function download(name, text, mime){
+  const dl = await getDL();
+  if(!dl) return blobSave(name, text, mime);
+  try{ await dl.save({filename:name, data:text}); }
+  catch(err){
+    const code = err && err.code;
+    if(code==="extension_not_enabled" && /\.csv$/.test(name)){
+      try{ await dl.save({filename:name.replace(/\.csv$/,".txt"), data:text}); return; }
+      catch(e2){ return toast("Couldn't save the file here — open the page in its own tab and try again."); }
+    }
+    if(code==="declined") return;
+    if(code==="rate_limited") return toast("One save at a time — try again in a moment.");
+    return toast("Couldn't save the file here — open the page in its own tab and try again.");
+  }
+}
+async function exportCSV(type){
+  const cols=["first","last","zip","neighborhood","street","est_value","years_owned","phone","email","stage","score","last_contacted_at","source"];
+  const rows=DB.contacts.filter(c=>c.type===type).map(c=>{
+    const o={...c, score:scoreOf(c).total};
+    return cols.map(k=>csvCell(o[k])).join(",");
+  });
+  await download("ashton-"+type+"-"+today().toISOString().slice(0,10)+".csv", cols.join(",")+"\n"+rows.join("\n"), "text/csv");
+}
+async function exportJSON(){ await download("sphere-pond-backup.json", JSON.stringify(DB,null,2), "application/json"); }
+function parseCSV(text){
+  const lines=text.trim().split(/\r?\n/); if(lines.length<2) return [];
+  const head=lines[0].split(",").map(h=>h.trim().toLowerCase());
+  return lines.slice(1).map(l=>{
+    const cells=[]; let cur="", q=false;
+    for(let i=0;i<l.length;i++){
+      const ch=l[i];
+      if(q){ if(ch==='"'&&l[i+1]==='"'){cur+='"';i++} else if(ch==='"'){q=false} else cur+=ch }
+      else if(ch==='"') q=true; else if(ch===","){cells.push(cur); cur=""} else cur+=ch;
+    }
+    cells.push(cur);
+    const o={}; head.forEach((h,i)=>o[h]=(cells[i]||"").trim()); return o;
+  });
+}
+function ingest(rows){
+  let n=0;
+  rows.forEach(r=>{
+    if(!r.last && !r.first) return;
+    const zip=(r.zip||"").slice(0,5);
+    const m=ZIP_META[zip];
+    DB.contacts.push({
+      id:uid(), type:"pond", first:r.first||"", last:r.last||"", zip,
+      street:r.street||r.address||"", neighborhood:r.neighborhood||(m?m.hoods[0]:""),
+      est_value:parseInt(String(r.est_value||r.value||"0").replace(/\D/g,""),10)||0,
+      years_owned:parseInt(r.years_owned||"0",10)||0,
+      phone:r.phone||"", email:r.email||"",
+      stage:"new", bucket_id:"b5", triggers:[], sensitivity:"", dnc:false,
+      lat:(m?m.lat:29.752)+(Math.random()-.5)*0.02, lng:(m?m.lng:-95.40)+(Math.random()-.5)*0.024,
+      created_at:today().toISOString().slice(0,10), last_contacted_at:null, source:"CSV import"
+    });
+    n++;
+  });
+  save(); render();
+  toast(n?("Imported "+n+" lead"+(n===1?"":"s")+" into Untriaged"):"No rows found — check the header line");
+}
+function importCSV(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ ingest(parseCSV(rd.result)) }catch(e){ toast("Couldn't read that file — is it a CSV?") } };
+  rd.onerror=()=>toast("Couldn't read that file");
+  rd.readAsText(f); input.value="";
+}
+function importPaste(){
+  const t=document.getElementById("csvPaste").value;
+  if(!t.trim()) return toast("Paste some rows first");
+  try{ ingest(parseCSV(t)); document.getElementById("csvPaste").value=""; }
+  catch(e){ toast("Couldn't parse that — first line must be the column names"); }
+}
+async function wipeAll(){
+  if(!confirm("Delete every record? This cannot be undone.")) return;
+  for(const t of TABLES) await sb.from(t).delete().eq("owner_id", ME);
+  DB = {contacts:[], activities:[], tasks:[], buckets:BUCKETS};
+  await flush(); render(); toast("Cleared. Import your own leads to begin.");
+}
+
+/* ── LEAD DRAWER ───────────────────────────────────────────── */
+function openLead(id){
+  const c=byId(id); if(!c) return;
+  UI.open=id;
+  const s=scoreOf(c), acts=actsOf(id), tasks=DB.tasks.filter(t=>t.contact_id===id&&t.status==="open");
+  const isSphere=c.type==="sphere";
+  const st=STATUS_OF(c.stage);
+  const m=ZIP_META[c.zip];
+
+  document.getElementById("drawer").innerHTML=`
+    <div class="dhead">
+      <div style="display:flex; align-items:flex-start; gap:12px">
+        <div style="flex:1">
+          <div class="eyebrow">${isSphere?"Sphere · "+esc(c.relationship):"Pond · "+esc(c.source)}</div>
+          <h2 style="font-size:23px; margin-top:5px">${esc(fullName(c))}</h2>
+          <div class="sub" style="margin-top:3px">${esc(c.street)} · <span class="mono">${c.zip}</span> · ${esc(c.neighborhood)}</div>
+        </div>
+        <button class="btn ghost sm" onclick="closeDrawer()" aria-label="Close">Close</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center">
+        <span class="pill p-${st}"><span class="dot"></span>${STAGE_LABEL[c.stage]}</span>
+        ${!isSphere?`<span class="score ${scoreClass(s.total)}">${s.total}</span><span class="sub">lead score</span>`:""}
+        ${c.dnc?`<span class="pill p-hot"><span class="dot"></span>Do not contact</span>`:""}
+      </div>
+    </div>
+
+    <div class="dbody">
+      ${c.sensitivity?`<div class="dsec"><div class="warnbox">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:2px"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <span><b>Handle with care.</b> ${esc(c.sensitivity)}</span></div></div>`:""}
+
+      <div class="dsec">
+        <h4>Log what happened</h4>
+        <div class="logbar">
+          ${["call","text","email"].map(ch=>`<button class="btn ghost sm" onclick="logQuick('${c.id}','${ch}')">Log ${ch}</button>`).join("")}
+          ${!isSphere?`<button class="btn ghost sm" onclick="setStage('${c.id}','appointment')">Appointment set</button>
+          <button class="btn ghost sm" onclick="promote('${c.id}')">Won — move to Sphere</button>
+          <button class="btn ghost sm" onclick="markDNC('${c.id}')">${c.dnc?"Clear DNC":"Do not contact"}</button>`:""}
+        </div>
+        ${m?`<div class="sub" style="margin-top:9px">Best window for ${c.zip}: call ${m.call} · text or email ${m.text}</div>`:""}
+      </div>
+
+      <div class="dsec">
+        <h4>Contact</h4>
+        <dl class="kv">
+          <dt>Phone</dt><dd>${c.phone?esc(c.phone):'<span class="muted">not on file</span>'}</dd>
+          <dt>Email</dt><dd>${c.email?esc(c.email):'<span class="muted">not on file</span>'}</dd>
+          <dt>Est. value</dt><dd class="mono">${money0(c.est_value)}</dd>
+          ${isSphere?`
+            <dt>Closed</dt><dd>${fmtDate(c.closed_date)} · <span class="mono">${money0(c.closed_price)}</span></dd>
+            <dt>Commission</dt><dd class="mono">${money0(c.commission)}</dd>
+            <dt>Referrals sent</dt><dd>${c.referrals_sent}</dd>
+            ${c.spouse?`<dt>Spouse</dt><dd>${esc(c.spouse)}</dd>`:""}
+            ${c.kids&&c.kids.length?`<dt>Kids</dt><dd>${c.kids.map(k=>esc(k.name)+" ("+fmtShort(k.birthday)+")").join("<br>")}</dd>`:""}
+            <dt>Birthday</dt><dd>${fmtShort(c.birthday)}</dd>
+            <dt>Anniversary</dt><dd>${fmtShort(c.home_anniversary)}</dd>
+          `:`
+            <dt>Years owned</dt><dd>${c.years_owned}</dd>
+            <dt>Bucket</dt><dd>${bucketSelect(c)}</dd>
+            <dt>Triggers</dt><dd>${c.triggers.length?c.triggers.map(esc).join("<br>"):'<span class="muted">none flagged</span>'}</dd>
+          `}
+          <dt>Last touch</dt><dd>${c.last_contacted_at?fmtDate(c.last_contacted_at)+" · "+daysFrom(c.last_contacted_at)+" days ago":'<span class="muted">never contacted</span>'}</dd>
+        </dl>
+      </div>
+
+      ${!isSphere?`<div class="dsec">
+        <h4>Why this scores ${s.total}</h4>
+        <div class="scorelines">
+          ${s.parts.map(p=>`<div class="scoreline"><b>${p[0]>0?"+"+p[0]:p[0]}</b><span>${esc(p[1])}</span></div>`).join("")}
+        </div>
+      </div>`:""}
+
+      ${tasks.length?`<div class="dsec">
+        <h4>Open tasks</h4>
+        <div style="display:flex; flex-direction:column; gap:8px">
+          ${tasks.map(t=>`<div style="display:flex; gap:10px; align-items:center">
+            <button class="cb" onclick="doneTask('${t.id}'); openLead('${c.id}')" aria-label="Mark done"></button>
+            <div><div style="font-weight:600; font-size:13.5px">${esc(t.title)}</div>
+            <div class="sub">${daysFrom(t.due_at)>0?`<span class="overdue">${daysFrom(t.due_at)} days late</span>`:daysFrom(t.due_at)===0?"due today":"due "+fmtShort(t.due_at)}</div></div>
+          </div>`).join("")}
+        </div>
+      </div>`:""}
+
+      <div class="dsec">
+        <h4>Add a note</h4>
+        <textarea class="notebox" id="noteIn" placeholder="What did they say?"></textarea>
+        <button class="btn sm" style="margin-top:8px" onclick="addNote('${c.id}')">Save note</button>
+      </div>
+
+      <div class="dsec" style="border-bottom:0">
+        <h4>History · ${acts.length} entr${acts.length===1?"y":"ies"}</h4>
+        ${acts.length?`<div class="timeline">${acts.map(a=>{
+          const good=["conversation","appointment_set"].includes(a.outcome);
+          const bad=["not_interested","dnc"].includes(a.outcome);
+          const col= good?"won" : bad?"hot" : a.outcome==="note"?"cold":"working";
+          return `<div class="tl">
+            <span class="tdot" style="background:var(--${col})"></span>
+            <div>
+              <div class="tw"><b>${a.channel[0].toUpperCase()+a.channel.slice(1)}</b> — ${esc(a.outcome.replace(/_/g," "))}</div>
+              <div class="tm">${fmtDate(a.occurred_at)} · ${daysFrom(a.occurred_at)}d ago</div>
+              ${a.body?`<div class="tm" style="color:var(--ink-2); margin-top:4px">${esc(a.body)}</div>`:""}
+            </div></div>`;
+        }).join("")}</div>`:`<div class="sub">Nothing logged yet. This is a cold lead — first touch decides everything.</div>`}
+      </div>
+    </div>`;
+  document.getElementById("drawer").classList.add("on");
+  document.getElementById("scrim").classList.add("on");
+}
+function bucketSelect(c){
+  return `<select class="chip" style="padding:3px 6px; font-size:13px" onchange="setBucket('${c.id}',this.value)">
+    ${DB.buckets.map(b=>`<option value="${b.id}"${c.bucket_id===b.id?" selected":""}>${b.name}</option>`).join("")}
+  </select>`;
+}
+function closeDrawer(){
+  UI.open=null;
+  document.getElementById("drawer").classList.remove("on");
+  document.getElementById("scrim").classList.remove("on");
+}
+function setBucket(id,b){ const c=byId(id); if(!c) return; c.bucket_id=b; save(); render(); toast("Moved to "+DB.buckets.find(x=>x.id===b).name); }
+function setStage(id,st){
+  const c=byId(id); if(!c) return; c.stage=st;
+  if(st==="appointment") c.bucket_id="b3";
+  save(); render(); openLead(id); toast(fullName(c)+" — "+STAGE_LABEL[st]);
+}
+function markDNC(id){
+  const c=byId(id); if(!c) return; c.dnc=!c.dnc;
+  if(c.dnc){ c.stage="dead"; c.bucket_id="b5"; }
+  save(); render(); openLead(id);
+  toast(c.dnc?"Marked do-not-contact — permanently":"Do-not-contact cleared");
+}
+function promote(id){
+  const c=byId(id); if(!c) return;
+  c.type="sphere"; c.stage="closed"; c.bucket_id=null;
+  c.relationship="past seller"; c.closed_date=today().toISOString().slice(0,10);
+  c.closed_price=c.est_value; c.commission=Math.round(c.est_value*0.03*0.70);
+  c.kids=c.kids||[]; c.referrals_sent=0; c.nurture_days=120;
+  c.home_anniversary=c.closed_date; c.birthday=c.birthday||"1980-01-01";
+  save(); render(); openLead(id); toast(fullName(c)+" moved into the Sphere — history came with them");
+}
+function logQuick(id,channel){
+  const c=byId(id); if(!c) return;
+  const d=today().toISOString().slice(0,10);
+  DB.activities.push({id:uid(), contact_id:id, channel, direction:"outbound",
+    outcome: channel==="call"?"no_answer":"sent", occurred_at:d, body:"Logged from "+(UI.view==="today"?"Today":"the lead record")+"."});
+  c.last_contacted_at=d;
+  if(c.type==="pond" && c.stage==="new"){ c.stage="contacted"; c.bucket_id="b2"; }
+  save(); render(); if(UI.open===id) openLead(id);
+  toast(channel[0].toUpperCase()+channel.slice(1)+" logged — "+fullName(c));
+}
+function addNote(id){
+  const el=document.getElementById("noteIn"); const v=el&&el.value.trim();
+  if(!v) return toast("Write something first");
+  DB.activities.push({id:uid(), contact_id:id, channel:"note", direction:"outbound",
+    outcome:"note", occurred_at:today().toISOString().slice(0,10), body:v});
+  save(); openLead(id); toast("Note saved");
+}
+
+/* ── THEME ─────────────────────────────────────────────────── */
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute("data-theme");
+  const sysDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const next = cur ? (cur==="dark"?"light":"dark") : (sysDark?"light":"dark");
+  document.documentElement.setAttribute("data-theme",next);
+  try{ localStorage.setItem("sphere-theme",next) }catch(e){}
+}
+try{ const t=localStorage.getItem("sphere-theme"); if(t) document.documentElement.setAttribute("data-theme",t); }catch(e){}
+
+/* ── AUTH + BOOT ───────────────────────────────────────────── */
+const gate = () => document.getElementById("gate");
+const gmsg = t => { document.getElementById("gMsg").textContent = t || ""; };
+
+async function signOut(){ await sb.auth.signOut(); location.reload(); }
+
+async function gateReset(){
+  const email = document.getElementById("gEmail").value.trim();
+  if(!email) return gmsg("Type your email address first.");
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.href});
+  gmsg(error ? error.message : "Reset link sent \u2014 check your email.");
+}
+
+document.getElementById("gateForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  gmsg("Signing in\u2026");
+  const {error} = await sb.auth.signInWithPassword({
+    email: document.getElementById("gEmail").value.trim(),
+    password: document.getElementById("gPass").value
+  });
+  if(error) return gmsg(error.message);
+  gmsg(""); start();
+});
+
+async function start(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){ gate().style.display = "flex"; return; }
+  ME = session.user.id;
+  gate().style.display = "none";
+  setSyncNote("Loading\u2026");
+
+  try{
+    DB = await cloudLoad();
+  }catch(e){
+    console.error(e);
+    setSyncNote("Couldn't load your data", true);
+    alert("Couldn't reach the database. Check your connection and reload.");
+    return;
+  }
+
+  /* First ever login: lay down the five buckets so the Pond works. */
+  if(!DB.buckets.length){ DB.buckets = BUCKETS; save(); }
+
+  render();
+  setSyncNote("All changes saved");
+}
+
+document.getElementById("q").addEventListener("input", e=>{
+  UI.q=e.target.value;
+  if(UI.view==="dash"||UI.view==="today"||UI.view==="data") UI.view="pond";
+  render();
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeDrawer(); });
+
+/* Don't lose a half-written change if he closes the tab mid-save. */
+addEventListener("beforeunload", e => {
+  if(saveTimer || saving){ e.preventDefault(); e.returnValue = ""; }
+});
+
+start();
+</script>
